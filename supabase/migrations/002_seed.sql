@@ -1,0 +1,35 @@
+-- Starter content. Place details are adapted from the public 2026 listings on tourismchallenge.ca.
+-- Coordinates are approximate and every entry must be confirmed with the place before real use.
+insert into public.seasons (name, starts_on, ends_on, is_current) values ('Test season', '2026-12-01', '2027-06-30', true);
+
+insert into public.places (name, kind, points, lat, lng, address, hours, how, how_zh) values
+('Canada Place','attraction',1,49.2888,-123.1111,'999 Canada Place, Vancouver','Stamp kiosk daily 1–5 pm','Finish the online scavenger quiz, then visit the Welcome Centre kiosk.','先完成线上寻宝问答，再到 Welcome Centre 柜台盖章。'),
+('Vancouver Art Gallery','attraction',1,49.2829,-123.1206,'750 Hornby St, Vancouver','Closed Tuesdays in April and early May','Check in at the lobby desk with photo ID.','到大堂柜台出示带照片的证件。'),
+('Science World','attraction',1,49.2734,-123.1038,'1455 Quebec St, Vancouver','Stamps stop 30 minutes before closing','Visit with general admission.','普通门票入场参观。'),
+('Roedde House Museum','attraction',1,49.2868,-123.1335,'1415 Barclay St, Vancouver','Wed–Fri and Sun, 1–4 pm','Visit the house museum. Special events are excluded.','参观故居博物馆，特别活动除外。'),
+('Dr. Sun Yat-Sen Classical Chinese Garden','attraction',1,49.2796,-123.1040,'578 Carrall St, Vancouver','Closed some weekdays, check first','Visit the garden.','参观园林。'),
+('Chinatown Storytelling Centre','attraction',1,49.2805,-123.1005,'168 E Pender St, Vancouver','Arrive before 4 pm','Visit the exhibition.','参观展览。'),
+('Vancouver Police Museum & Archives','attraction',1,49.2822,-123.0988,'240 E Cordova St, Vancouver','Thu–Sat 10–4, Sun 12–4','Complete the on-site challenge.','完成馆内挑战。'),
+('Museum of Vancouver','attraction',1,49.2763,-123.1444,'1100 Chestnut St, Vancouver','Sun–Wed 10–5, Thu–Sat 10–8','Finish the challenge at least 30 minutes before closing.','闭馆前至少 30 分钟完成挑战。'),
+('H.R. MacMillan Space Centre','attraction',1,49.2763,-123.1446,'1100 Chestnut St, Vancouver','Last entry 2:30 pm','Visit the exhibits. The Dome is not included.','参观展厅，不含 Dome。'),
+('Vancouver Maritime Museum','attraction',1,49.2776,-123.1474,'1905 Ogden Ave, Vancouver','Tue–Sun 10–5, last entry 4:45 pm','Visit the museum.','参观博物馆。'),
+('Museum of Anthropology at UBC','attraction',1,49.2694,-123.2594,'6393 NW Marine Dr, Vancouver','10–5, Thursdays until 9 pm','Visit the museum. Closed some Mondays.','参观博物馆，部分周一闭馆。'),
+('Beaty Biodiversity Museum','attraction',1,49.2635,-123.2513,'2212 Main Mall, Vancouver','Tue–Sun, arrive before 4 pm','Visit the museum.','参观博物馆。'),
+('Bloedel Conservatory','attraction',1,49.2421,-123.1138,'4600 Cambie St, Vancouver','Last stamp 5:30 pm in April, 6:30 pm in May','Visit the conservatory. No outside food.','参观温室，请勿自带食物。'),
+('VanDusen Botanical Garden','attraction',1,49.2386,-123.1290,'5251 Oak St, Vancouver','Last stamp 4:30 pm in April, 5:30 pm in May','Visit the garden. Special events are excluded.','参观花园，特别活动除外。'),
+('The Polygon Gallery','attraction',1,49.3098,-123.0800,'101 Carrie Cates Ct, North Vancouver','Wed–Sun, arrive before 2:30 pm','Visit the gallery.','参观美术馆。'),
+('MONOVA','attraction',1,49.3128,-123.0793,'115 W Esplanade, North Vancouver','Wed–Sun 10–5, Thu until 8 pm','Visit the museum. Last entry 30 minutes before closing.','参观博物馆，闭馆前 30 分钟停止入场。'),
+('Capilano Suspension Bridge Park','attraction',1,49.3429,-123.1149,'3735 Capilano Rd, North Vancouver','Open daily','Check in at the Groups and VIP window with photo ID.','到 Groups and VIP 窗口出示带照片的证件。'),
+('Grouse Mountain','attraction',1,49.3711,-123.0984,'6400 Nancy Greene Way, North Vancouver','Open daily','Check in with photo ID.','出示带照片的证件。'),
+('Lynn Canyon Ecology Centre','attraction',1,49.3437,-123.0186,'3663 Park Rd, North Vancouver','Mon–Fri 10–4, weekends 12–4','Visit the centre.','参观生态中心。'),
+('Maplewood Farm','attraction',1,49.3112,-123.0048,'405 Seymour River Pl, North Vancouver','Mon–Thu 10–4, Fri–Sun 8:30–4','Visit the farm.','参观农场。'),
+('Burnaby Village Museum','attraction',1,49.2399,-122.9716,'6501 Deer Lake Ave, Burnaby','Tue–Sun 11–4, arrive before 3:30 pm','Visit the village.','参观历史村。'),
+('Burnaby Art Gallery','attraction',1,49.2407,-122.9740,'6344 Deer Lake Ave, Burnaby','Tue–Sun, closed Mondays','Visit the gallery.','参观美术馆。'),
+('Richmond Olympic Experience','attraction',1,49.1746,-123.1517,'6111 River Rd, Richmond','Tue–Sun 10–5','Visit the exhibits.','参观展览。'),
+('Gulf of Georgia Cannery','attraction',1,49.1247,-123.1867,'12138 Fourth Ave, Richmond','Daily, last stamp 4:30 pm','Visit the site. Special events are excluded.','参观历史遗址，特别活动除外。'),
+('Fraser River Discovery Centre','attraction',1,49.2002,-122.9106,'788 Quayside Dr, New Westminster','Wed–Sun 10–4','Visit the centre.','参观中心。'),
+('Fort Langley National Historic Site','attraction',2,49.1680,-122.5717,'23433 Mavis Ave, Langley','Daily 10–4:30','Visit the fort.','参观要塞遗址。'),
+('Greater Vancouver Zoo','attraction',2,49.0955,-122.4660,'5048 264 St, Aldergrove','Daily 9–5, last entry 4 pm','Visit the zoo. Rides are not included.','参观动物园，不含游乐项目。'),
+('West End','neighbourhood',2,49.2867,-123.1351,'Vancouver','See the neighbourhood page','Complete the scavenger hunt and show your answers at a partner business.','完成寻宝任务，到合作商家出示答案。'),
+('Gastown','neighbourhood',2,49.2839,-123.1089,'Vancouver','See the neighbourhood page','Complete the scavenger hunt.','完成寻宝任务。'),
+('Cambie Village','neighbourhood',2,49.2550,-123.1150,'Vancouver','See the neighbourhood page','Complete the neighbourhood challenge.','完成街区挑战。');
