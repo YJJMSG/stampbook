@@ -1,5 +1,5 @@
 """Database rules test. Run against an EMPTY throwaway database:
-   psql $DB -f tests/stub.sql -f supabase/migrations/001_schema.sql -f supabase/migrations/002_seed.sql
+   psql $DB -f tests/stub.sql -f supabase/migrations/001_schema.sql -f supabase/migrations/002_seed.sql -f supabase/migrations/003_stampway.sql
    DB="host=/tmp port=5544 user=postgres" python3 tests/test_db.py"""
 import os, psycopg2, uuid
 DB = os.environ.get('DB', 'host=/tmp port=5544 user=postgres')
@@ -118,8 +118,32 @@ ok('24 attractions', (m['total'], m['attraction'], m['passed']), (24, 24, False)
 fl = P['Fort Langley National Historic Site']; rpc(admin, 'admin_add_paper_stamp', no, fl)
 ok('26 without neighbourhood is not a pass', rpc(jo, 'me')['totals']['passed'], False)
 ok('draw with nobody', rpc(admin, 'admin_run_draw', 'Dinner', 25, 1), {'error': 'nobody'})
+ok('hunt must be finished first', check(admin, we, jo)['result'], 'task')
+q = rpc(jo, 'place_quiz', we); ok('two clues, answers not sent', (q['total'], len(q['left']), 'answer' in q['left'][0]), (2, 2, False))
+ok('questions table hidden', as_user(jo, 'select * from public.place_questions'), [])
+ok('participant cannot add questions', as_user(jo, "insert into public.place_questions (place_id, question, options, answer) values (%s,'x','{a,b}',1)", we), 'ERR 42501')
+key = dict(root('select id, answer from public.place_questions'))
+ok('wrong answer', rpc(jo, 'answer_question', q['left'][0]['id'], key[q['left'][0]['id']] % 3 + 1), {'right': False})
+for x in q['left']: ok('right answer', rpc(jo, 'answer_question', x['id'], key[x['id']]), {'right': True})
+ok('hunt finished', rpc(jo, 'me')['quiz'][str(we)], 0)
+ok('stranger has no quiz', rpc(nobody, 'place_quiz', we), 'ERR 42501')
+rpc(admin, 'admin_close_today', we, True); ok('closed today', check(admin, we, jo)['result'], 'closed'); rpc(admin, 'admin_close_today', we, False)
+ok('no offer use before the pass', rpc(jo, 'use_offer', sw), {'error': 'no_pass'})
 t = check(admin, we, jo); rpc(admin, 'issue_stamp', t['ticket'])
 m = rpc(jo, 'me')['totals']; ok('pass earned', (m['total'], m['neighbourhood'], m['passed']), (28, 2, True))
+root("update public.places set offer='Free entry' where id=%s", sw)
+ok('offer use', (rpc(jo, 'use_offer', sw), rpc(jo, 'use_offer', sw), root('select count(*) from public.offer_uses')[0][0], rpc(jo, 'me')['used_today']), ({'ok': True}, {'ok': True}, 1, [sw]))
+# Science World 20 minutes ago, then a stop 40 km away.
+zoo = P['Greater Vancouver Zoo']; root('delete from public.stamps where user_id=%s and place_id=%s', jo, zoo)
+sid = root("insert into public.stamps (season_id,user_id,place_id,kind,points,issued_at) select season_id,user_id,%s,'attraction',2,(select max(issued_at) from public.stamps where user_id=%s and source='scan') + interval '3 minutes' from public.stamps where user_id=%s limit 1 returning id", zoo, jo, jo)[0][0]
+g = rpc(admin, 'admin_flags'); ok('impossible trip flagged', (len(g), g[0]['stamp'], g[0]['km'] > 30), (1, sid, True))
+ok('flag blocks the draw', rpc(admin, 'admin_run_draw', 'Dinner', 25, 1), {'error': 'nobody'})
+ok('review is for organizers', (rpc(jo, 'admin_flags'), rpc(jo, 'admin_accept_flag', sid), rpc(jo, 'admin_insights'), rpc(jo, 'admin_stamps', jo), rpc(jo, 'admin_reissue', jo), rpc(jo, 'admin_close_today', sw, True)), ('ERR 42501',) * 6)
+ok('organizer voids it', rpc(admin, 'void_stamp', sid, 'review'), {'ok': True}); ok('queue empty', rpc(admin, 'admin_flags'), [])
+i = rpc(admin, 'admin_insights'); ok('insights', (sum(b['n'] for b in i['spread']), i['pass_used'], i['flags'], len(i['quiet'])), (root("select count(*) from public.profiles where status='verified'")[0][0], 1, 0, 8))
+root("update public.places set kind='hotel' where id=%s", cp); ht = root("insert into public.stamps (season_id,user_id,place_id,kind,points,source) select season_id,user_id,id,'hotel',3,'paper' from public.places, (select season_id,user_id from public.stamps where user_id=%s limit 1) x where name='Cambie Village' returning id", jo)[0][0]
+b4 = rpc(jo, 'me')['totals']['total']; root('update public.seasons set max_hotel=1'); ok('hotel cap', rpc(jo, 'me')['totals']['total'], b4 - 2); root('update public.seasons set max_hotel=null'); root('delete from public.stamps where id=%s', ht)
+k = rpc(jo, 'my_code'); new = rpc(admin, 'admin_reissue', jo)['passport_no']; ok('old passport number dies', (new != no, rpc(desk, 'check_code', sw, k['passport_no'], k['code'])['result']), (True, 'bad_code'))
 ok('tier respected', rpc(admin, 'admin_run_draw', 'Trip', 45, 1), {'error': 'nobody'})
 ok('draw', rpc(admin, 'admin_run_draw', 'Dinner', 25, 3), {'ok': True, 'pool': 1})
 ok('one win each', rpc(admin, 'admin_run_draw', 'Lunch', 25, 1), {'error': 'nobody'})

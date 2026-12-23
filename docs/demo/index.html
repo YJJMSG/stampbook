@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Stampbook demo</title>
+<meta name="claude:search" content="An interactive concept app for a city tourism stamp challenge. Participants explore a map, answer challenges and collect ink-style digital stamps in a passport; partner staff check a rotating code and issue stamps; organizers see dashboards, review unusual stamps, run prize draws and set rules. Teal passport cover, pink security paper, red ink. Also called a stamp rally app, digital passport or scavenger hunt platform.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Saira+Condensed:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--sea:light-dark(#0b4a55,#0a3138);--sea2:light-dark(#125f6c,#114650);--onsea:#fff;--mist:#bfe0e2;
+--paper:light-dark(#fbe6e4,#2b1f26);--line:light-dark(#efc3c0,#4a333d);
+--bg:light-dark(#fff,#14181a);--card:light-dark(#fff,#1d2325);--ink:light-dark(#13292e,#eef3f3);--mute:light-dark(#4d6469,#a7b9bc);--rule:light-dark(#d5e0e1,#33403f);
+--red:light-dark(#d2321f,#ff7a66);--btn:#d2321f;
+--i0:light-dark(#0b6272,#6fd0dc);--i1:light-dark(#d2321f,#ff8a78);--i2:light-dark(#5a35a0,#bda2ff);--i3:light-dark(#1d4fa8,#8fb8ff);--i4:light-dark(#8c1f5c,#ff94c8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Familjen Grotesk",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3,p{margin:0}h1{font-size:32px;line-height:1.05;letter-spacing:-.01em}h2{font-size:21px;line-height:1.2}h3{font-size:17px;line-height:1.25}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:inherit}
+:focus-visible{outline:3px solid var(--i3);outline-offset:2px}
+input,select,textarea{width:100%;min-height:46px;padding:9px 12px;border:1.5px solid var(--rule);border-radius:8px;background:var(--card)}
+input[type=checkbox]{width:24px;min-height:24px;height:24px;flex:none;accent-color:var(--btn)}
+svg{display:block}.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mute{color:var(--mute)}.sm{font-size:14px}.row{display:flex;gap:12px;align-items:center}.sp{justify-content:space-between}.g{flex:1}.stack{display:grid;gap:12px}.wrap{flex-wrap:wrap}
+.b{min-height:48px;padding:10px 18px;border-radius:8px;background:var(--btn);color:#fff;font-weight:600;display:inline-flex;gap:8px;align-items:center;justify-content:center;text-decoration:none}
+.b.o{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--mute)}.b.w{width:100%}.b:disabled{opacity:.45;cursor:default}.lk{color:var(--red);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:3px;margin:-3px;scrollbar-width:none}.chips button{flex:none;min-height:44px;padding:0 15px;border-radius:22px;box-shadow:inset 0 0 0 1.5px var(--rule);font-weight:500}.chips [aria-pressed=true]{background:var(--sea);color:#fff;box-shadow:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* frame */
+#top{background:#13292e;color:#fff;padding:8px 12px;flex:none}
+#top nav{display:flex;gap:4px;max-width:560px;margin:auto}#top nav button{flex:1;min-height:44px;text-align:center;border-radius:8px;font-weight:600;font-size:15px}
+#top nav [aria-pressed=true]{background:#fff;color:#13292e}
+#note{font-size:13px;text-align:center;padding:5px 12px;background:var(--paper);flex:none}
+main{flex:1;min-height:0;display:flex}
+.dev{flex:1;display:flex;flex-direction:column;position:relative;min-height:0;background:var(--bg);overflow:hidden}
+.scr{flex:1;overflow-y:auto;overflow-x:hidden;min-height:0}.pad{padding:18px 16px 28px}
+.tabs{display:flex;border-top:1px solid var(--rule);background:var(--bg);flex:none;padding-bottom:env(safe-area-inset-bottom,0)}
+.tabs button{flex:1;min-height:58px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;color:var(--mute)}.tabs [aria-pressed=true]{color:var(--red);font-weight:700}
+body[data-role=participant] #s,body[data-role=participant] #o,body[data-role=partner] #p,body[data-role=partner] #o,body[data-role=organizer] #p,body[data-role=organizer] #s{display:none}
+@media(min-width:900px){
+ body:not([data-role=organizer]) main{background:var(--sea2);justify-content:center;gap:36px;padding:22px}
+ body:not([data-role=organizer]) #p,body:not([data-role=organizer]) #s{display:flex;flex:0 1 412px;border-radius:22px;box-shadow:0 0 0 8px #0c1f23}
+}
+/* participant */
+.hero{background:var(--sea);color:var(--onsea);padding:18px 16px 0}.hero .mute{color:var(--mist)}
+.ib{width:46px;height:46px;display:grid;place-items:center;border-radius:50%;position:relative;flex:none}.ib u{position:absolute;top:3px;right:1px;background:var(--btn);color:#fff;font-size:13px;line-height:20px;min-width:20px;text-align:center;border-radius:10px;text-decoration:none;font-weight:700}
+.page{background-color:var(--paper);color:var(--ink);border-radius:12px 12px 0 0;position:relative;overflow:hidden}
+.guil path{vector-effect:non-scaling-stroke}.guil{position:absolute;inset:0;width:100%;height:100%;stroke:var(--line);fill:none;stroke-width:1}
+.scatter{position:relative;height:230px}.scatter>div{position:absolute;width:112px}
+.num{font:700 56px/1 "Saira Condensed",sans-serif}
+.meter{height:12px;background:var(--rule);border-radius:6px;overflow:hidden}.meter i{display:block;height:100%;background:var(--btn)}
+.li{display:flex;gap:12px;align-items:center;width:100%;padding:12px 0;border-bottom:1px solid var(--rule);min-height:64px}
+.tok{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;color:var(--c);box-shadow:inset 0 0 0 2px var(--c)}.tok.on{background:var(--c);color:var(--bg)}
+.tag{font-size:13px;font-weight:600;padding:3px 9px;border-radius:5px;background:var(--paper);white-space:nowrap}.tag.r{background:var(--btn);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 6px;position:relative}
+.empty{aspect-ratio:1;border:1.5px dashed var(--mute);border-radius:50%;display:grid;place-items:center;text-align:center;font-size:13px;line-height:1.1;color:var(--mute);width:88%;margin:6%;padding:6px}
+.over{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:3}
+.opt{display:block;width:100%;min-height:50px;padding:11px 14px;border-radius:8px;box-shadow:inset 0 0 0 1.5px var(--rule);margin-top:8px;font-weight:500}.opt.bad{box-shadow:inset 0 0 0 2px var(--red);text-decoration:line-through}.opt.ok{background:var(--sea);color:#fff}
+#map{width:100%;height:330px;background:light-dark(#a9d5db,#0d3037);touch-action:none;cursor:grab;border-radius:10px}
+#map .ld{fill:light-dark(#fff9f3,#263033);stroke:light-dark(#6fa9b1,#3f6a72)}#map text{font:600 13px "Familjen Grotesk",sans-serif;fill:var(--mute)}
+.qr{background:#fff;padding:14px;border-radius:12px;width:min(250px,74%);margin:auto}.qr path{fill:#0b2c33}
+.code{font:700 44px/1 "Saira Condensed",sans-serif;letter-spacing:.12em;text-align:center}
+.slam{animation:slam .5s cubic-bezier(.2,1.4,.4,1)}@keyframes slam{from{transform:scale(2.6) rotate(-18deg);opacity:0}}
+.pass{background:var(--btn);color:#fff;border-radius:14px;padding:20px;position:relative;overflow:hidden}.pass.lock{background:var(--sea)}.pass .guil{stroke:#ffffff33}.pass>*:not(.guil){position:relative}
+.tl{border-left:3px solid var(--sea2);margin-left:8px;padding:0 0 18px 18px;position:relative}.tl::before{content:"";position:absolute;left:-9px;top:4px;width:15px;height:15px;border-radius:50%;background:var(--btn)}.tl:last-child{border-color:transparent}
+.seg{display:flex;background:var(--paper);border-radius:9px;padding:3px}.seg button{flex:1;min-height:44px;text-align:center;border-radius:7px;font-weight:600}.seg [aria-pressed=true]{background:var(--sea);color:#fff}
+/* partner */
+.ok1,.no1{display:flex;gap:10px;align-items:center;padding:8px 0}.no1{color:var(--red);font-weight:600}
+/* organizer */
+#o .in{max-width:1180px;margin:auto;padding:22px 16px 60px}
+#o .kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:2px solid var(--ink)}#o .kp div{padding:14px 12px 14px 0}#o .kp b{display:block;font:700 46px/1 "Saira Condensed",sans-serif}
+@media(max-width:640px){#o .kp{grid-template-columns:1fr 1fr}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:36px 44px}
+.cols{display:flex;align-items:flex-end;gap:6px;height:190px;border-bottom:2px solid var(--ink)}.cols div{flex:1;background:var(--sea2);position:relative;border-radius:3px 3px 0 0;min-height:2px}.cols .hot{background:var(--btn)}.cols div b{position:absolute;bottom:100%;left:-6px;right:-6px;text-align:center;font-size:14px}
+.colx{display:flex;gap:6px;font-size:13px;letter-spacing:-.02em}.colx span{flex:1;text-align:center;color:var(--mute)}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;padding:5px 0;font-size:15px}.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar i{display:block;height:16px;background:var(--sea2);border-radius:0 3px 3px 0}.bar b{text-align:right}
+.sect{padding:20px 0;border-bottom:1px solid var(--rule)}.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}label>span{display:block;font-weight:600;margin-bottom:5px}
+#toast{pointer-events:none;position:fixed;left:50%;bottom:78px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:8px;z-index:9;max-width:90vw;font-weight:500}#toast:empty{display:none}
+</style></head>
+<body data-role="participant">
+<header id="top"><nav aria-label="View">
+<button data-a="role" data-v="participant" aria-pressed="true">Participant</button><button data-a="role" data-v="partner" aria-pressed="false">Partner desk</button><button data-a="role" data-v="organizer" aria-pressed="false">Organizer</button></nav></header>
+<p id="note">Concept demo with sample people, hotels and dates. Not affiliated with the Tourism Challenge.</p>
+<main><section class="dev" id="p" aria-label="Participant app"></section><section class="dev" id="s" aria-label="Partner desk"></section><section class="dev" id="o" aria-label="Organizer console"></section></main>
+<div id="toast" role="status"></div>
+<script src="../vendor/qrcode.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body></html>
