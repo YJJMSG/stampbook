@@ -20,7 +20,7 @@
 7. 在网站上注册你的账号，然后在 SQL Editor 运行：
    `select private.make_admin('你的邮箱');`
 
-更新前端时，把 `docs/sw.js` 里的 `stampbook-2` 改成新编号。
+更新前端时，把 `docs/sw.js` 里的 `stampbook-3` 改成新编号。
 
 ## 第一次试用
 

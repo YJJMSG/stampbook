@@ -28,6 +28,8 @@ function explain(e) {
   for (const k in ERR) if (m === k) return why(k);
   if (/Invalid login/i.test(m)) return t('Email or password is not right.', '邮箱或密码不对。');
   if (/already registered/i.test(m)) return t('This email already has an account. Sign in instead.', '这个邮箱已注册，请直接登录。');
+  if (e?.code === 'email_address_not_authorized' || /not authorized/i.test(m)) return t('Email sending is not set up for this address yet. Tell the organizer.', '系统还不能给这个邮箱发邮件，请告诉主办方。');
+  if (e?.code === 'over_email_send_rate_limit' || /email rate limit/i.test(m)) return t('Too many emails sent. Try again in an hour.', '邮件发送过多，请一小时后再试。');
   if (/not confirmed/i.test(m)) return t('Open the link in your confirmation email first.', '请先打开确认邮件里的链接。');
   if (/password/i.test(m)) return t('Use a longer password, at least 8 characters.', '密码太短，至少 8 位。');
   if (/fetch|network|load failed/i.test(m)) return t('No connection. Check your signal and try again.', '没有网络，请检查信号后再试。');
@@ -415,7 +417,7 @@ const saved = async () => { $('#dlg').close(); toast(t('Saved', '已保存')); a
 const put = (tb, f, row) => f.dataset.id ? un(db.from(tb).update(row).eq('id', +f.dataset.id)) : un(db.from(tb).insert(row));
 const F = {
   async signin() { const { error } = await db.auth.signInWithPassword({ email: val('em'), password: $('#pw').value }); if (error) throw error; },
-  async signup() { const { data, error } = await db.auth.signUp({ email: val('em'), password: $('#pw').value, options: { emailRedirectTo: location.origin + location.pathname } }); if (error) throw error; if (!data.session) $('#view').innerHTML = `<h1>${t('Check your email', '请查收邮件')}</h1><p>${t('Open the link we sent on this device to finish.', '请在这台设备上打开邮件里的链接完成注册。')}</p>`; },
+  async signup() { const { data, error } = await db.auth.signUp({ email: val('em'), password: $('#pw').value, options: { emailRedirectTo: location.origin + location.pathname } }); if (error) throw error; if (!data.session) $('#view').innerHTML = `<h1>${t('Check your email', '请查收邮件')}</h1><p>${t('Open the link we sent on this device to finish.', '请在这台设备上打开邮件里的链接完成注册。')}</p><div class="box"><h2>${t('No email?', '没收到邮件？')}</h2><p>${t('If you signed up with this email before, no new email is sent. Sign in with your password, or use Forgot password there. Otherwise, check your spam folder.', '如果这个邮箱以前注册过，就不会再发邮件。请直接用密码登录，忘了密码可以在登录页点“忘记密码”。如果是第一次注册，请看看垃圾邮件。')}</p><a class="btn go" href="#account">${t('Go to sign in', '去登录')}</a></div>`; },
   async newpw() { const { error } = await db.auth.updateUser({ password: $('#np').value }); if (error) throw error; S.recover = false; toast(t('Password saved', '密码已保存')); go(); },
   async join() { await rpc('join_challenge', { p_name: val('jn'), p_code: val('jc') }); await loadMe(); go(true); },
   async staff() { await rpc('redeem_staff_code', { p_code: val('sc1') }); await loadMe(); toast(t('Place added', '已添加')); location.hash = 'scan'; },

@@ -27,6 +27,8 @@ def api(route):
     m = re.match(r'Bearer [^.]+\.([^.]+)\.', rq.headers.get('authorization', '')); uid = json.loads(base64.urlsafe_b64decode(m[1] + '==')).get('sub') if m else None
     p = u.path
     if p == '/auth/v1/signup':
+        if body['email'].startswith('outside'): return out(400, {'code': 400, 'error_code': 'email_address_not_authorized', 'msg': 'Email address not authorized'})
+        if body['email'].startswith('again'): return out(200, {'id': str(uuid.uuid4()), 'email': body['email'], 'identities': []})  # what Supabase answers for a confirmed account
         if body['email'] in PW: return out(422, {'code': 422, 'msg': 'User already registered'})
         i = str(uuid.uuid4()); cur.execute('insert into auth.users values (%s,%s)', (i, body['email'])); PW[body['email']] = (i, body['password']); return out(200, session(i, body['email']))
     if p == '/auth/v1/token':
@@ -110,5 +112,6 @@ with sync_playwright() as pw:
     jo.goto('https://app.test/#account'); jo.click('[data-a=signout]'); jo.wait_for_selector('a:has-text("Sign in")'); jo.goto('https://app.test/#account'); jo.fill('#em', 'jo@test.example'); jo.fill('#pw', 'wrong-password'); jo.click('form .go'); jo.wait_for_selector('text=Email or password is not right'); jo.fill('#pw', 'correct-horse'); jo.click('form .go'); jo.wait_for_selector('a[href="#code"]'); ok('sign out, sign in')
     jo.goto('https://app.test/#account'); jo.click('[data-a=delme]'); jo.click('[data-a=delyes]'); jo.wait_for_selector('text=Account deleted'); assert sql("select count(*) from auth.users where email='jo@test.example'")[0][0] == 0; ok('delete account')
     dk = phone('dark', scheme='dark', locale='zh-CN'); shot(dk, '14-dark')
+    rg = phone('again', locale='zh-CN'); rg.goto('https://app.test/#account-new'); rg.fill('#em', 'outside@test.example'); rg.fill('#pw', 'correct-horse'); rg.click('form .go'); rg.wait_for_selector('text=系统还不能给这个邮箱发邮件'); rg.fill('#em', 'again@test.example'); rg.click('form .go'); rg.wait_for_selector('text=没收到邮件'); shot(rg, '21-again'); rg.click('text=去登录'); rg.wait_for_selector('[data-a=forgot]'); ok('repeat sign-up explained')
     dm = phone('demo'); dm.goto('https://app.test/demo/index.html'); dm.wait_for_selector('.scatter svg'); shot(dm, '20-demo'); ok('demo page')
     assert not errs, errs; print('no page errors')
